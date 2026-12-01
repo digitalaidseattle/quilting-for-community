@@ -124,6 +124,8 @@ async function register(
 }
 
 async function cleanup(): Promise<void> {
+    // registering queues emails; delete them so nothing is ever sent to test addresses
+    await serviceRoleClient.from("notifications").delete().ilike("to_address", `${TEST_PREFIX}%`);
     const { data: events } = await serviceRoleClient
         .from("events")
         .select("id")

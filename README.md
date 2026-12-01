@@ -100,6 +100,40 @@ npm run test:functions
 ```
 These tests sit next to each function (`supabase/functions/*/index.test.ts`) and run in Node with Stripe and the database replaced by fakes, so they need no Stripe key, no Docker and no running Supabase. The webhook's signature check is exercised for real. The database side of payments is covered by the integration tests.
 
+### Email notifications
+Registration confirmations, cancellations and class reminders are sent through [Resend](https://resend.com) by the `send-notifications` edge function. Database triggers queue each email in the `notifications` table. The database then calls the function right away for confirmations/cancellations, and every minute from pg_cron, which also queues reminders and retries failed sends. Admins can read the table to see what was sent, skipped or failed.
+
+Each Supabase project needs the following setup:
+
+1. The function's secrets:
+   ```bash
+   supabase secrets set --project-ref <project-id> \
+     NOTIFICATIONS_SECRET=<a long random string> \
+     PUBLIC_SITE_URL=https://<public-site-origin>/<base-path> \
+     RESEND_API_KEY=re_... \
+     NOTIFICATIONS_FROM="Quilting for Community <classes@<verified domain>>" \
+     NOTIFICATIONS_REDIRECT_TO=<team inbox>   # dev and QA only, so test registrations never email real people
+   ```
+2. Where the database calls the function, in Vault (SQL editor), using the same secret:
+   ```sql
+   select vault.create_secret('https://<project-id>.supabase.co/functions/v1/send-notifications', 'notifications_function_url');
+   select vault.create_secret('<the same NOTIFICATIONS_SECRET>', 'notifications_secret');
+   ```
+
+Until step 2 is done, emails are queued but nothing is sent. Without `RESEND_API_KEY`, the function marks emails `skipped` instead of sending them.
+
+#### Running notifications locally
+1. Add the notification variables from `supabase/functions/.env.example` to `supabase/functions/.env`. Set `NOTIFICATIONS_REDIRECT_TO` to your own address if you add a Resend key.
+2. Point the local database at the local function (once after each `supabase db reset`):
+   ```bash
+   docker exec -i supabase_db_quilting-for-community psql -U postgres -c \
+     "select vault.create_secret('http://api.supabase.internal:8000/functions/v1/send-notifications', 'notifications_function_url');
+      select vault.create_secret('local-notifications-secret', 'notifications_secret');"
+   ```
+3. Serve the functions as in "Running payments locally". Registering for a class now queues an email, and `send-notifications` processes it within a second or two.
+
+Integration tests never send email: they register with `@example.com` addresses, and the function skips reserved test domains (`example.com`/`.net`/`.org`, `.test`, `.example`, `.invalid`, `localhost`) even with a Resend key and a redirect set. While the functions are served, though, the function can mark the tests' emails `skipped` before a test checks them. Stop serving the functions before running `npm run test:integration` to avoid flaky results.
+
 ## FAQ
 
 ### How do I connect to Supabase?

@@ -127,6 +127,8 @@ function paid(paymentId: string, intent = `pi_test_${Date.now()}_${eventCounter+
 }
 
 async function cleanup(): Promise<void> {
+    // registering queues emails; delete them so nothing is ever sent to test addresses
+    await serviceRoleClient.from("notifications").delete().ilike("to_address", `${TEST_PREFIX}%`);
     const { data: events } = await serviceRoleClient.from("events").select("id").ilike("name", `${TEST_PREFIX}%`);
     const eventIds = (events ?? []).map((event) => event.id);
     if (eventIds.length > 0) {
