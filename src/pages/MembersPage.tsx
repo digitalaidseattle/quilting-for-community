@@ -33,32 +33,6 @@ import UploadDialog from "../components/UploadDialog";
 
 const DEFAULT_SORT = { field: 'email', sort: 'asc' } as const;
 
-// function createQueryModel(
-//   paginationModel: { page: number, pageSize: number },
-//   sortModel: GridSortModel,
-//   filterModel: GridFilterModel,
-// ): QueryModel {
-//   const filterItems: FilterItem[] = [];
-//   if (filterModel && filterModel.items.length > 0) {
-//     const filterItem = filterModel.items[0];
-//     filterItems.push({
-//       field: filterItem.field,
-//       operator: filterItem.operator,
-//       value: filterItem.value
-//     })
-//   }
-//   const sortField = sortModel && sortModel.length > 0 ? sortModel![0].field : '';
-//   const sortDirection = sortModel && sortModel.length > 0 ? sortModel![0].sort : '';
-//   return {
-//     ...paginationModel,
-//     sortField: sortField,
-//     sortDirection: sortDirection,
-//     filterModel: {
-//       items: filterItems
-//     }
-//   } as QueryModel;
-// }
-
 // ==============================|| SAMPLE PAGE ||============================== //
 
 declare module '@mui/x-data-grid' {
