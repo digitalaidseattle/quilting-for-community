@@ -28,6 +28,7 @@ import {
     Paper,
     Stack,
     TextField,
+    Tooltip,
     Typography,
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
@@ -42,6 +43,8 @@ import { Event, EventInstructor, EventSession, SessionStatus } from "../../servi
 import { eventFormResolver, MAX_DURATION_MINUTES, MIN_DURATION_MINUTES } from "../../services/events/eventValidation";
 import { Profile } from "../../services/members/ProfilesDao";
 import { ProfilesService } from "../../services/members/ProfilesService";
+import { registrableSessions } from "../../services/registrations/registrableSessions";
+import { RegisterParticipantDialog } from "./RegisterParticipantDialog";
 import {
     formatSessionDate,
     defaultNewSessionStart,
@@ -147,6 +150,7 @@ export const AdminEventPage = () => {
     const [templateEvents, setTemplateEvents] = useState<Event[]>([]);
     const [selectedTemplateId, setSelectedTemplateId] = useState('');
     const [sessionDialogOpen, setSessionDialogOpen] = useState(false);
+    const [registerDialogOpen, setRegisterDialogOpen] = useState(false);
     const [instructorOptions, setInstructorOptions] = useState<Profile[]>([]);
     const [confirmDelete, setConfirmDelete] = useState<{ type: 'event' } | { type: 'session', session: EventSession } | null>(null);
     const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
@@ -198,6 +202,14 @@ export const AdminEventPage = () => {
     const sessionValues = watchSession();
     const selectedInstructor = instructorOptions.find((profile) => profile.id === sessionValues.instructor_id)
         ?? (sessionValues.instructor && sessionValues.instructor_id ? sessionValues.instructor as Profile : null);
+
+    const registerDisabledReason = !event.id
+        ? 'Save the event first.'
+        : event.status !== 'published'
+            ? 'Publish the event to register participants.'
+            : registrableSessions(sessions).length === 0
+                ? 'No published, upcoming session to register for.'
+                : '';
 
     const partNumbers = [...new Set(sessions.map((session) => session.part ?? 1))].sort((a, b) => a - b);
     const maxPart = partNumbers.length > 0 ? partNumbers[partNumbers.length - 1] : 0;
@@ -347,6 +359,9 @@ export const AdminEventPage = () => {
         reset({
             ...rest,
             template: false,
+            // like cloneEvent: a copy starts as a draft. A published copy with no
+            // sessions fails validation, which blocks adding its first session.
+            status: 'draft',
             name: `${template.name} (copy)`,
             photo_path: '',
             event_sessions: getValues('event_sessions'),
@@ -887,6 +902,18 @@ export const AdminEventPage = () => {
                                 <Typography variant="subtitle1">Sessions</Typography>
                                 <Stack direction="row" spacing={1} alignItems="center">
                                     <TimezoneSelect value={timeZone} onChange={handleTimeZoneChange} />
+                                    <Tooltip title={registerDisabledReason}>
+                                        <span>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                disabled={!!registerDisabledReason}
+                                                onClick={() => setRegisterDialogOpen(true)}
+                                            >
+                                                Register participant
+                                            </Button>
+                                        </span>
+                                    </Tooltip>
                                     {!multiPart && (
                                         <Button size="small" startIcon={<PlusOutlined />} onClick={() => openNewSession(1)}>
                                             Add session
@@ -947,6 +974,15 @@ export const AdminEventPage = () => {
                     </Stack>
                 </CardContent>
             </Card>
+
+            {registerDialogOpen && (
+                <RegisterParticipantDialog
+                    eventId={event.id as string}
+                    timeZone={timeZone}
+                    onClose={() => setRegisterDialogOpen(false)}
+                    onRegistered={() => setRegisterDialogOpen(false)}
+                />
+            )}
 
             <Dialog
                 open={sessionDialogOpen}
