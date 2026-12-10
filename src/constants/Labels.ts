@@ -4,6 +4,7 @@ export const Labels = {
     EVENTS: "Events",
     PRODUCTS: "Products",
     TRANSACTIONS: "Transactions",
+    EVENT_CHECKIN: "Event Check-in",
 
     NAME: 'Name',
     EMAIL: 'Email',

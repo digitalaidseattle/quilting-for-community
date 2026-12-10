@@ -14,6 +14,7 @@ import { ProductsPage } from "./ProductsPage";
 import { AdminEventManagementPage } from "./admin/AdminEventManagementPage";
 import { AdminEventPage } from "./admin/AdminEventPage";
 import { EventsPage } from "./EventsPage";
+import { EventCheckinPage } from "./EventCheckinPage";
 import { ProfilePage } from "./ProfilePage";
 
 const routes = [
@@ -44,6 +45,10 @@ const routes = [
       {
         path: "/events",
         element: <EventsPage />,
+      },
+      {
+        path: "/events/checkin",
+        element: <EventCheckinPage />,
       },
       {
         path: "/admin/event-management",

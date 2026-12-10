@@ -38,6 +38,8 @@ export type EventSession = Entity & {
 
 export type RegistrationType = 'participant' | 'volunteer';
 export type RegistrationStatus = 'confirmed' | 'cancelled';
+export type PaymentStatus = 'paid' | 'unpaid' | 'waived';
+export type RegistrationProfile = Pick<Profile, 'id' | 'name' | 'email' | 'first_name' | 'last_name' | 'phone' | 'waiver_accepted'>;
 
 /** One person's registration for one session */
 export type EventRegistration = Entity & {
@@ -47,4 +49,7 @@ export type EventRegistration = Entity & {
     status: RegistrationStatus;
     manage_token: string;
     waiver_accepted_at: string | null;
+    /** Not stored yet: event_registrations has no payment column. */
+    payment_status?: PaymentStatus | null;
+    profile?: RegistrationProfile | null;
 };

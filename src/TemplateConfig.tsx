@@ -1,5 +1,6 @@
 
 import {
+    CarryOutOutlined,
     DashboardOutlined,
     DollarOutlined,
     ProductOutlined,

@@ -72,6 +72,31 @@ export class EventsService {
         }));
     }
 
+    /**
+     * Non-template events with a session overlapping [start, end), sorted by name.
+     * The aliased `in_range` inner join does the filtering, so `event_sessions`
+     * still holds every session of each event.
+     */
+    findWithSessionsBetween(start: Date, end: Date, pageSize = 50): Promise<Event[]> {
+        const query = {
+            page: 0,
+            pageSize,
+            sortField: 'name',
+            sortDirection: 'asc',
+            filterModel: {
+                items: [
+                    { field: 'template', operator: 'equals', value: false },
+                    { field: 'in_range.start_at', operator: '<', value: end.toISOString() },
+                    { field: 'in_range.end_at', operator: '>', value: start.toISOString() },
+                ],
+            },
+        } as QueryModel;
+        return this.find(query, {
+            select: '*, in_range:event_sessions!inner(id), '
+                + 'event_sessions(*, instructor:profiles!instructor_id(id, name, email, first_name, last_name))',
+        }).then((page) => page.rows.map(({ in_range: _inRange, ...event }: Event & { in_range?: unknown }) => event as Event));
+    }
+
     getById(id: Identifier): Promise<Event | null> {
         return this.events.getById(id).then((event) => event ? withSortedSessions(event) : event);
     }

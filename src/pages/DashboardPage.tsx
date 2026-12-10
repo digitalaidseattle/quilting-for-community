@@ -1,17 +1,23 @@
 // material-ui
-import { Typography } from '@mui/material';
-import {
-  MainCard
-} from '@digitalaidseattle/mui';
+
+import { Button, Card, CardActions, CardHeader, Stack } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import WaiverCard from '../components/WaiverCard';
 
 // ==============================|| DASHBOARD PAGE ||============================== //
 
 const DashboardPage = () => (
-  <MainCard title="Dashboard">
-    <Typography variant="body2">
-      Welcome to the Quilting for Community admin portal.
-    </Typography>
-  </MainCard>
+  <Stack spacing={2}>
+    <Card>
+      <CardHeader title="Welcome to the Quilting for Community admin portal." />
+      <CardActions>
+        <Button component={RouterLink} to="/events/checkin" variant="contained">
+          Event Check-in
+        </Button>
+      </CardActions>
+    </Card>
+    <WaiverCard />
+  </Stack>
 );
 
 export default DashboardPage;
